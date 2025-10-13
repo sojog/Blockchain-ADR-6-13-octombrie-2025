@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <script src="https://cdn.jsdelivr.net/npm/web3@4.16.0/dist/web3.min.js" integrity="sha256-8DNAKV15Ktt2PHd+qpYDmqgxwkAr18vJcNtEkx+nNrg=" crossorigin="anonymous"></script>
+
+
+    <title>Document</title>
+</head>
+<body>
+    <h1> Primul meu DAPP (Decentralized Application) </h1>
+    <p>Sursa librariei: https://www.jsdelivr.com/package/npm/web3</p>
+
+    <button onclick="connectMetamask()">Conectare Wallet (Metamask) </button>
+    <p id="status"> Neconectat </p>
+
+    <button onclick="readCounter()"> Citeste valoarea counterului </button>
+    <p id="counterValue"> Necunoscuta.. </p>
+
+     <button onclick="incrementCounter()"> + </button>
+
+    
+    <script>
+        const RCP_URL = "http://127.0.0.1:8545"
+        const CHAIN_ID = 31337
+
+        const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+        const CONTRACT_ABI = [
+	{
+		"inputs": [],
+		"name": "increment",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "number",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "newNumber",
+				"type": "uint256"
+			}
+		],
+		"name": "setNumber",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	}
+]   
+
+        var contract;
+        var userAccount;
+
+        async function connectMetamask() {
+            console.log("Aici se va conecta la Metamask")
+            if (typeof window.ethereum !== 'undefined') {
+                const accounts = await window.ethereum.request( { method: "eth_requestAccounts" });
+                 userAccount = accounts[0];
+
+                web3 = new Web3(window.ethereum);
+
+                contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+
+                document.getElementById("status").innerHTML = 'Conectat la adresa '+ CONTRACT_ADDRESS
+
+            }
+        }
+        async function readCounter() {
+            console.log("Aici se va citi din contractul de pe ANVIL")
+            if (!contract) {
+                alert("Conecteaza te intai la Metamask")
+            } else {
+                const number = await contract.methods.number().call();
+                document.getElementById("counterValue").innerHTML = 'Numarul citit este:' + number;
+            }
+
+        }
+        async function incrementCounter() {
+            console.log("Aici se va incrementa counterul din contractul de pe ANVIL")
+            if (!contract) {
+                alert("Conecteaza te intai la Metamask")
+            } else {
+                await contract.methods.increment().send({ from: userAccount }).call();
+                console.log("Dupa increment..")
+            }
+        }
+    </script>
+</body>
+</html>
